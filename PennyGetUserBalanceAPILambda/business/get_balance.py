@@ -11,8 +11,10 @@ def run(aws_payload):
         # month and year are optional: when both are missing the current month is used
         month = parameters.get('month') or None
         year = parameters.get('year') or None
+        # period=all sums the full history (month and year must be omitted)
+        period = parameters.get('period') or None
 
-        payload = MonthlySummaryDTO(id_user=id_user, month=month, year=year)
+        payload = MonthlySummaryDTO(id_user=id_user, month=month, year=year, period=period)
 
         response = get_monthly_summary(payload)
 
