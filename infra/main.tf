@@ -42,3 +42,25 @@ resource "aws_lambda_function" "penny_python_get_user_balance_function" {
     security_group_ids = [data.aws_security_group.default.id]
   }
 }
+
+# One-time import of resources that already exist in AWS (this Lambda had no remote state).
+# After the first successful deploy these blocks can be removed.
+import {
+  to = module.lambda_iam.aws_iam_role.penny_get_user_balance_function_role
+  id = "penny-get-user-balance-function-role"
+}
+
+import {
+  to = module.lambda_iam.aws_iam_policy.penny_get_user_balance_function_policy
+  id = "arn:aws:iam::730335418265:policy/penny-get-user-balance-function-policy"
+}
+
+import {
+  to = module.lambda_iam.aws_iam_role_policy_attachment.attach_logging
+  id = "penny-get-user-balance-function-role/arn:aws:iam::730335418265:policy/penny-get-user-balance-function-policy"
+}
+
+import {
+  to = aws_lambda_function.penny_python_get_user_balance_function
+  id = "penny-python-get-user-balance-function"
+}
