@@ -17,7 +17,10 @@ def run(aws_payload: Dict[str, Any], id_user: int) -> Dict[str, Any]:
 
         payload = MonthlySummaryDTO(id_user=id_user, month=month, year=year, period=period,
                                     # only one card; an empty value is refused by the handler, not ignored
-                                    id_user_bank_account=parameters.get('id_user_bank_account'))
+                                    id_user_bank_account=parameters.get('id_user_bank_account'),
+                                    type=parameters.get('type'),
+                                    id_expense_category=parameters.get('id_expense_category'),
+                                    id_expense_subcategory=parameters.get('id_expense_subcategory'))
 
         return get_monthly_summary(payload)
     except ValueError as e:

@@ -76,18 +76,26 @@ class LambdaTest(unittest.TestCase):
 
         self.assertEqual((status, body['response']), (200, BALANCE))
         self.assertEqual(self.payload(use_case), {'id_user': USER, 'month': '10', 'year': '2026', 'period': None,
-                                              'id_user_bank_account': None})
+                                              'id_user_bank_account': None, 'type': None,
+                                              'id_expense_category': None, 'id_expense_subcategory': None})
 
     @patch.object(get_balance, 'get_monthly_summary', return_value=BALANCE)
     def test_works_without_query_string(self, use_case, auth):
         self.assertEqual(self.call(make_event())[0], 200)
         self.assertEqual(self.payload(use_case), {'id_user': USER, 'month': None, 'year': None, 'period': None,
-                                              'id_user_bank_account': None})
+                                              'id_user_bank_account': None, 'type': None,
+                                              'id_expense_category': None, 'id_expense_subcategory': None})
 
     @patch.object(get_balance, 'get_monthly_summary', return_value=BALANCE)
     def test_passes_the_card_filter(self, use_case, auth):
         self.assertEqual(self.call(make_event({'id_user_bank_account': '5'}))[0], 200)
         self.assertEqual(self.payload(use_case)['id_user_bank_account'], '5')
+
+    @patch.object(get_balance, 'get_monthly_summary', return_value=BALANCE)
+    def test_passes_the_list_filters(self, use_case, auth):
+        filters = {'type': 'credit', 'id_expense_category': '3', 'id_expense_subcategory': '20'}
+        self.call(make_event(filters))
+        self.assertEqual({name: self.payload(use_case)[name] for name in filters}, filters)
 
     @patch.object(get_balance, 'get_monthly_summary', side_effect=ValueError('Mês inválido.'))
     def test_validation_error_keeps_the_message(self, use_case, auth):
